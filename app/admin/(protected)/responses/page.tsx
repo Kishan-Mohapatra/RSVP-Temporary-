@@ -1,6 +1,11 @@
 import { db } from "../../../../lib/server/supabase";
 import type { PublicRsvpRecord } from "../../../../lib/server/database.types";
 
+const STAY_LABEL: Record<string, string> = {
+  family: "With family",
+  hotel: "Hotel",
+  undecided: "Deciding",
+};
 export const dynamic = "force-dynamic";
 
 export default async function Responses() {
@@ -69,6 +74,7 @@ export default async function Responses() {
                 <th>How we know them</th>
                 <th>Wedding</th>
                 <th>Haldi</th>
+                <th>Staying</th>
                 <th>Arrival</th>
                 <th>Departure</th>
                 <th>Updated</th>
@@ -90,6 +96,7 @@ export default async function Responses() {
                         ? row.haldi_count
                         : "no"}
                   </td>
+                  <td>{STAY_LABEL[row.stay ?? ""] ?? "—"}</td>
                   <td>{row.arrival_date ?? "—"}</td>
                   <td>{row.departure_date ?? "—"}</td>
                   <td>{new Date(row.updated_at).toLocaleString("en-GB")}</td>

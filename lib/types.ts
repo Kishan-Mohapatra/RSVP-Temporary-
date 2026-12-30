@@ -30,6 +30,7 @@ export type ResponseDraft = {
   consent: boolean;
   arrival: string;
   departure: string;
+  stay: string;
 };
 export function blankResponse(invite: Invitation): ResponseDraft {
   return {
@@ -44,5 +45,6 @@ export function blankResponse(invite: Invitation): ResponseDraft {
     consent: false,
     arrival: "",
     departure: "",
+    stay: "",
   };
 }
