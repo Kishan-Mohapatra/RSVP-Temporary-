@@ -1,11 +1,30 @@
 import { db } from "../../../../lib/server/supabase";
-import type { PublicRsvpRecord } from "../../../../lib/server/database.types";
+import type {
+  PublicRsvpHistoryRecord,
+  PublicRsvpRecord,
+} from "../../../../lib/server/database.types";
 
 const STAY_LABEL: Record<string, string> = {
   family: "With family",
   hotel: "Hotel",
   undecided: "Deciding",
 };
+const CHANGE_LABEL: Record<string, string> = {
+  insert: "First answer",
+  update: "Replaced an earlier answer",
+  delete: "Removed",
+};
+function who(row: PublicRsvpHistoryRecord) {
+  const source = row.new_row ?? row.old_row ?? {};
+  return [source.name, source.surname].filter(Boolean).join(" ") || "\u2014";
+}
+function answerOf(row: Record<string, unknown> | null) {
+  if (!row) return "\u2014";
+  const coming = row.attending ? "Coming" : "Not coming";
+  const count = row.attending ? " \u00b7 " + String(row.wedding_count) : "";
+  const stay = row.stay ? " \u00b7 " + STAY_LABEL[String(row.stay)] : "";
+  return coming + count + stay;
+}
 export const dynamic = "force-dynamic";
 
 export default async function Responses() {
@@ -46,6 +65,14 @@ export default async function Responses() {
   const haldiHeads = coming.reduce((n, row) => n + (row.haldi_count ?? 0), 0);
   const answered = submissions?.length ?? 0;
   const waiting = Math.max((invited ?? 0) - answered, 0);
+
+  // An upsert replaces a row in place, so without this the previous answer
+  // was gone. Newest first; the last fifty are enough to settle an argument.
+  const { data: history } = await db()
+    .from("public_rsvp_history")
+    .select("*")
+    .order("changed_at", { ascending: false })
+    .limit(50);
 
   const byInvitation = new Map<string, string[]>();
   for (const row of answers ?? []) {
@@ -168,6 +195,37 @@ export default async function Responses() {
             </tbody>
           </table>
         ))
+      )}
+      <h2>Recent changes</h2>
+      <p>
+        Every answer that was written, replaced or removed, newest first. An
+        entry that replaced an earlier one shows what it held before.
+      </p>
+      {(history ?? []).length === 0 ? (
+        <p>Nothing has changed yet.</p>
+      ) : (
+        <table>
+          <thead>
+            <tr>
+              <th>When</th>
+              <th>What happened</th>
+              <th>Who</th>
+              <th>Before</th>
+              <th>After</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(history ?? []).map((row) => (
+              <tr key={row.id}>
+                <td>{new Date(row.changed_at).toLocaleString("en-GB")}</td>
+                <td>{CHANGE_LABEL[row.action]}</td>
+                <td>{who(row)}</td>
+                <td>{answerOf(row.old_row)}</td>
+                <td>{answerOf(row.new_row)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
       <h2>Invitation links</h2>
       <table>

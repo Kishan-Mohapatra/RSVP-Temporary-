@@ -110,6 +110,14 @@ export type HaldiGuestRecord = {
   created_at: string;
 };
 
+export type PublicRsvpHistoryRecord = {
+  id: number;
+  rsvp_id: number | null;
+  action: "insert" | "update" | "delete";
+  old_row: Record<string, unknown> | null;
+  new_row: Record<string, unknown> | null;
+  changed_at: string;
+};
 export type PublicRsvpRecord = {
   id: number;
   name: string;
@@ -220,6 +228,10 @@ export type Database = {
       public_rsvps: Table<
         PublicRsvpRecord,
         Omit<PublicRsvpRecord, "id" | "created_at">
+      >;
+      public_rsvp_history: Table<
+        PublicRsvpHistoryRecord,
+        Omit<PublicRsvpHistoryRecord, "id" | "changed_at">
       >;
       admin_users: Table<AdminUserRecord, AdminUserRecord>;
       admin_audit: Table<
