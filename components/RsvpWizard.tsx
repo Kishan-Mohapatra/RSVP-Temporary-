@@ -447,7 +447,9 @@ export default function RsvpWizard({
       ? "Your RSVP preview"
       : done
         ? accepted.length
-          ? "We can’t wait to see you!"
+          ? live
+            ? "Confirmed. See you there!"
+            : "Preview complete."
           : "Thank you for letting us know."
         : event
           ? event.title
@@ -748,8 +750,8 @@ export default function RsvpWizard({
                     <p>
                       {accepted.length
                         ? live
-                          ? "Your response is saved."
-                          : "Your preview response is complete."
+                          ? "Your response is saved. We can’t wait to celebrate with you."
+                          : "Nothing was saved — this is a preview of the real thing."
                         : "We’ll miss celebrating with you."}
                     </p>
                     {live && publicRsvp && accepted.length > 0 && (
