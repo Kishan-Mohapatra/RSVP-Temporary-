@@ -142,6 +142,12 @@ export async function POST(request: Request) {
     p_responses: payload.eventResponses,
   });
 
+  if (!error && payload.stay !== undefined)
+    await db()
+      .from("rsvp_submissions")
+      .update({ stay: accepted ? (payload.stay ?? null) : null })
+      .eq("invitation_id", invitationId);
+
   if (error) {
     const known = FAILURES[error.code ?? ""];
     if (known) return fail(known.status, known.code, known.message);

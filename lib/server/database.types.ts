@@ -69,6 +69,7 @@ export type SubmissionRecord = {
   calendar_opt_in: boolean;
   arrival_date: string | null;
   departure_date: string | null;
+  stay: string | null;
   version: number;
   consent_at: string | null;
   submitted_at: string;
@@ -113,6 +114,7 @@ export type PublicRsvpRecord = {
   id: number;
   name: string;
   surname: string;
+  stay: string | null;
   name_key: string;
   relationship: string;
   whatsapp_e164: string | null;

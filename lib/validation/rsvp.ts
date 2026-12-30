@@ -25,6 +25,7 @@ export const rsvpPayload = z
       )
       .min(1)
       .max(10),
+    stay: z.enum(["family", "hotel", "undecided"]).nullable().optional(),
     arrivalDate: z.string().regex(DATE).nullable().optional(),
     departureDate: z.string().regex(DATE).nullable().optional(),
   })

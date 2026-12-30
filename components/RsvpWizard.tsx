@@ -47,10 +47,30 @@ const titles: Record<string, string> = {
   phone: "What’s your WhatsApp number?",
   email: "Where should we send your calendar invite?",
   counts: "Who’s joining you?",
+  stay: "Where are you staying?",
   arrival: "When do you arrive?",
   departure: "When do you leave?",
   review: "Does everything look right?",
 };
+// Stored as a token rather than the label, so the wording can change later
+// without rewriting what is already saved.
+const STAYS = [
+  {
+    value: "family",
+    label: "With family or relatives",
+    hint: "Staying with people you know nearby.",
+  },
+  {
+    value: "hotel",
+    label: "At a hotel or guest house",
+    hint: "We can point you to places close to the venue.",
+  },
+  {
+    value: "undecided",
+    label: "Still deciding",
+    hint: "Perfectly fine \u2014 tell us whenever you know.",
+  },
+];
 const hints: Record<string, string> = {
   identify:
     "Your first name tells us which celebrations you’re invited to. Your surname keeps you apart from anyone sharing it.",
@@ -58,6 +78,7 @@ const hints: Record<string, string> = {
   phone: "We’ll use this for wedding-related updates only.",
   email: "Use the email connected to your calendar, or skip this step.",
   counts: "Please include yourself in the total.",
+  stay: "Only so we know who might need a hand with a room — there is no wrong answer, and you can skip this if you are still deciding.",
   arrival: "If you know your travel plans, share your arrival date.",
   departure: "Share your departure date if you have booked travel.",
 };
@@ -100,6 +121,10 @@ function Summary({
                   : "No calendar invitation requested"}
               </div>
             )}
+          </dd>
+          <dt>Staying</dt>
+          <dd>
+            {STAYS.find((o) => o.value === draft.stay)?.label ?? "Not provided"}
           </dd>
           <dt>Arrival</dt>
           <dd>{dateText(draft.arrival)}</dd>
@@ -174,6 +199,7 @@ export default function RsvpWizard({
       ? [
           "email",
           ...(potential.some((e) => e.capacity > 1) ? ["counts"] : []),
+          "stay",
           "arrival",
           "departure",
         ]
@@ -183,7 +209,8 @@ export default function RsvpWizard({
   const index = steps.indexOf(step);
   const event = invite.events.find((e) => e.id === step);
   const travel = step === "arrival" || step === "departure";
-  const optional = travel || step === "email";
+  // Nobody has to say where they are sleeping, so this one skips like the rest.
+  const optional = travel || step === "email" || step === "stay";
   const done = step === "complete";
   const existing = step === "existing";
   const review = step === "review";
@@ -234,6 +261,7 @@ export default function RsvpWizard({
             calendarOptIn: result.consent,
             wedding: answerFor("wedding"),
             haldi: haldi ? answerFor("haldi") : null,
+            stay: result.stay || null,
             arrivalDate: result.arrival || null,
             departureDate: result.departure || null,
           }),
@@ -262,6 +290,7 @@ export default function RsvpWizard({
             attendeeCount:
               result.answers[e.id] === "yes" ? result.counts[e.id] : 0,
           })),
+          stay: result.stay || null,
           arrivalDate: result.arrival || null,
           departureDate: result.departure || null,
         }),
@@ -674,6 +703,23 @@ export default function RsvpWizard({
                       )}
                     </fieldset>
                   ))}
+                {step === "stay" && (
+                  <fieldset>
+                    <legend className="visually-hidden">
+                      Where are you staying?
+                    </legend>
+                    {STAYS.map((o) => (
+                      <Choice
+                        key={o.value}
+                        name="stay"
+                        checked={draft.stay === o.value}
+                        label={o.label}
+                        hint={o.hint}
+                        select={() => update({ stay: o.value })}
+                      />
+                    ))}
+                  </fieldset>
+                )}
                 {travel && (
                   <label>
                     {step === "arrival" ? "Arrival date" : "Departure date"}

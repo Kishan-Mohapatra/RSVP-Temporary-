@@ -35,6 +35,7 @@ const payload = z
     calendarOptIn: z.boolean(),
     wedding: answer,
     haldi: answer.nullable(),
+    stay: z.enum(["family", "hotel", "undecided"]).nullable(),
     arrivalDate: z.string().date().nullable(),
     departureDate: z.string().date().nullable(),
   })
@@ -122,6 +123,7 @@ export async function POST(request: Request) {
     haldi_count: data.haldi?.attending ? data.haldi.count : 0,
     calendar_email: data.calendarEmail || null,
     calendar_opt_in: Boolean(data.calendarEmail && data.calendarOptIn),
+    stay: data.wedding.attending ? data.stay : null,
     arrival_date: data.wedding.attending ? data.arrivalDate : null,
     departure_date: data.wedding.attending ? data.departureDate : null,
     is_test: await isTestNumber(phone),
