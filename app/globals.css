@@ -252,12 +252,14 @@ nav a {
 .event {
   display: grid;
   padding: 26px 0 30px;
+  text-align: center;
   border-bottom: 1px solid var(--line);
 }
 /* The date reads across the card on one line, the numeral carrying it and
    the month and day sitting on its baseline. */
 .event-date {
   display: flex;
+  justify-content: center;
   align-items: baseline;
   gap: 11px;
   margin-bottom: 20px;
@@ -304,6 +306,12 @@ nav a {
 }
 .event-actions {
   margin-top: 2px;
+}
+.event-actions a,
+.event-actions summary,
+.event-actions button {
+  margin-inline: auto;
+  text-align: center;
 }
 .note {
   position: relative;
