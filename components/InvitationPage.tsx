@@ -6,8 +6,9 @@ import EventActions from "./EventActions";
 import RsvpWizard from "./RsvpWizard";
 
 // Photographs come from Wikimedia Commons and are credited below the section.
-// A map is only offered where a guest would actually travel to a place; the
-// food card points at a dish, not a destination.
+// A place links out to the Google Maps app rather than embedding a map, so the
+// guest gets directions in the tool they already use. The food card names no
+// place, because a dish is not somewhere to travel to.
 const destinations = [
   {
     title: "Bhubaneswar",
@@ -18,7 +19,6 @@ const destinations = [
     photo: "/explore/bhubaneswar.jpg",
     alt: "The Lingaraja temple in Bhubaneswar",
     place: "Lingaraj Temple, Bhubaneswar",
-    at: "20.2383,85.8338",
   },
   {
     title: "Puri & Konark",
@@ -29,7 +29,6 @@ const destinations = [
     photo: "/explore/konark.jpg",
     alt: "The main structure of the Sun Temple at Konark",
     place: "Konark Sun Temple",
-    at: "19.8876,86.0945",
   },
   {
     title: "Taste of Odisha",
@@ -40,7 +39,6 @@ const destinations = [
     photo: "/explore/food.jpg",
     alt: "A slice of chhena poda, a baked Odia cheese dessert",
     place: "",
-    at: "",
   },
 ];
 function Heading({
@@ -193,30 +191,17 @@ export default function InvitationPage({
               <summary aria-label={"Explore " + d.title}>Explore</summary>
               <p>{d.detail}</p>
               <p>{invite.outingTip}</p>
-              {d.at && (
-                <>
-                  <iframe
-                    className="destination-map"
-                    title={"Map of " + d.place}
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    src={
-                      "https://maps.google.com/maps?q=" +
-                      encodeURIComponent(d.at) +
-                      "&z=12&output=embed"
-                    }
-                  />
-                  <a
-                    href={
-                      "https://www.google.com/maps/search/?api=1&query=" +
-                      encodeURIComponent(d.place)
-                    }
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Open {d.place} in Google Maps ↗
-                  </a>
-                </>
+              {d.place && (
+                <a
+                  href={
+                    "https://www.google.com/maps/search/?api=1&query=" +
+                    encodeURIComponent(d.place)
+                  }
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Open {d.place} in Google Maps ↗
+                </a>
               )}
             </details>
           </article>
