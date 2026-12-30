@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Invitation, ResponseDraft } from "../lib/types";
+import type { Celebration, Invitation, ResponseDraft } from "../lib/types";
 import EventActions from "./EventActions";
 import RsvpWizard from "./RsvpWizard";
 
@@ -51,18 +51,29 @@ export default function InvitationPage({
   version = 0,
   live = false,
   locked = false,
+  publicRsvp = false,
+  relationships = [],
 }: {
   invite: Invitation;
   initial?: ResponseDraft | null;
   version?: number;
   live?: boolean;
   locked?: boolean;
+  publicRsvp?: boolean;
+  relationships?: string[];
 }) {
   const [open, setOpen] = useState(false);
   const [saved, setSaved] = useState<ResponseDraft | null>(initial);
   const [savedVersion, setSavedVersion] = useState(version);
+  // A celebration the server revealed once the guest named themselves. It is
+  // held here, never in the page the visitor first receives.
+  const [extra, setExtra] = useState<Celebration[]>([]);
   const launch = () => setOpen(true);
-  const wedding = invite.events.find((event) => event.id === "wedding");
+  const events = [...invite.events, ...extra].sort((a, b) =>
+    a.start.localeCompare(b.start),
+  );
+  const shown: Invitation = { ...invite, events };
+  const wedding = events.find((event) => event.id === "wedding");
   const cta = (
     <button className="primary" onClick={launch}>
       {saved
@@ -125,9 +136,7 @@ export default function InvitationPage({
           A little time together, a lifetime of memories.
         </Heading>
         <div className="schedule">
-          {[...invite.events]
-            .sort((a, b) => a.start.localeCompare(b.start))
-            .map((e) => (
+          {events.map((e) => (
               <article key={e.id} className="event">
                 <div className="date-stamp">
                   <strong>{e.day}</strong>
@@ -267,11 +276,20 @@ export default function InvitationPage({
       </footer>
       {open && (
         <RsvpWizard
-          invite={invite}
+          invite={shown}
           saved={saved}
           version={savedVersion}
           live={live}
           locked={locked}
+          publicRsvp={publicRsvp}
+          relationships={relationships}
+          onUnlock={(celebration) =>
+            setExtra((current) =>
+              current.some((e) => e.id === celebration.id)
+                ? current
+                : [...current, celebration],
+            )
+          }
           onSave={(response, next) => {
             setSaved(response);
             setSavedVersion(next);

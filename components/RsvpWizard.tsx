@@ -9,6 +9,7 @@ import {
 } from "libphonenumber-js/max";
 import {
   blankResponse,
+  type Celebration,
   type Invitation,
   type ResponseDraft,
 } from "../lib/types";
@@ -20,6 +21,9 @@ type Props = {
   version?: number;
   live?: boolean;
   locked?: boolean;
+  publicRsvp?: boolean;
+  relationships?: string[];
+  onUnlock?: (celebration: Celebration) => void;
   onSave: (r: ResponseDraft, version: number) => void;
   onClose: () => void;
 };
@@ -38,6 +42,7 @@ const dateText = (date: string) =>
       }).format(new Date(date + "T00:00:00Z"))
     : "Not provided";
 const titles: Record<string, string> = {
+  identify: "Who’s responding?",
   name: "What should we call you?",
   phone: "What’s your WhatsApp number?",
   email: "Where should we send your calendar invite?",
@@ -47,6 +52,8 @@ const titles: Record<string, string> = {
   review: "Does everything look right?",
 };
 const hints: Record<string, string> = {
+  identify:
+    "Your name tells us which celebrations you’re invited to.",
   name: "Confirm the name we should use for your invitation.",
   phone: "We’ll use this for wedding-related updates only.",
   email: "Use the email connected to your calendar, or skip this step.",
@@ -78,7 +85,7 @@ function Summary({
         ))}
       </dd>
       <dt>Name</dt>
-      <dd>{attending ? draft.name : invite.name}</dd>
+      <dd>{draft.name || invite.name}</dd>
       {attending && (
         <>
           <dt>WhatsApp</dt>
@@ -132,12 +139,17 @@ export default function RsvpWizard({
   version = 0,
   live = false,
   locked = false,
+  publicRsvp = false,
+  relationships = [],
+  onUnlock,
   onSave,
   onClose,
 }: Props) {
   const [original] = useState(() => saved ?? blankResponse(invite));
   const [draft, setDraft] = useState(original);
-  const [step, setStep] = useState(saved ? "existing" : invite.events[0].id);
+  const [step, setStep] = useState(
+    saved ? "existing" : publicRsvp ? "identify" : invite.events[0].id,
+  );
   const [error, setError] = useState("");
   const [discard, setDiscard] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -151,12 +163,14 @@ export default function RsvpWizard({
   const accepted = invite.events.filter((e) => draft.answers[e.id] === "yes");
   const undecided = invite.events.filter((e) => !draft.answers[e.id]);
   const potential = [...accepted, ...undecided];
+  // A public guest names themselves first, because that is what decides which
+  // celebrations they are even shown. A private invitation already knows.
   const steps = [
+    ...(publicRsvp ? ["identify"] : []),
     ...invite.events.map((e) => e.id),
+    ...(potential.length ? (publicRsvp ? ["phone"] : ["name", "phone"]) : []),
     ...(potential.length
       ? [
-          "name",
-          "phone",
           "email",
           ...(potential.some((e) => e.capacity > 1) ? ["counts"] : []),
           "arrival",
@@ -201,6 +215,35 @@ export default function RsvpWizard({
     }
     setBusy(true);
     try {
+      if (publicRsvp) {
+        const answerFor = (id: string) => ({
+          attending: result.answers[id] === "yes",
+          count: result.answers[id] === "yes" ? (result.counts[id] ?? 1) : 0,
+        });
+        const haldi = invite.events.find((e) => e.id === "haldi");
+        const response = await fetch("/api/rsvp/public", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: result.name,
+            relationship: result.relationship,
+            whatsapp: result.phone || null,
+            calendarEmail: result.email || null,
+            calendarOptIn: result.consent,
+            wedding: answerFor("wedding"),
+            haldi: haldi ? answerFor("haldi") : null,
+            arrivalDate: result.arrival || null,
+            departureDate: result.departure || null,
+          }),
+        });
+        const body = await response.json().catch(() => null);
+        if (!response.ok) {
+          setError(body?.message ?? "We couldn’t save that. Please try again.");
+          return false;
+        }
+        onSave(result, version);
+        return true;
+      }
       const response = await fetch("/api/rsvp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -245,8 +288,52 @@ export default function RsvpWizard({
     if (dirty && !done && !existing) setDiscard(true);
     else onClose();
   }
+  // Asks the server which celebrations this person may see. A guest who is on
+  // no list simply carries on with the wedding, and is told nothing either way.
+  async function identify(result: ResponseDraft) {
+    setBusy(true);
+    try {
+      const response = await fetch("/api/haldi", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: result.name,
+          relationship: result.relationship,
+        }),
+      });
+      if (!response.ok) {
+        setError("We couldn’t check that just now. Please try again.");
+        return undefined;
+      }
+      const body = await response.json().catch(() => null);
+      const unlocked = (body?.haldi ?? null) as Celebration | null;
+      if (unlocked) onUnlock?.(unlocked);
+      return { unlocked };
+    } catch {
+      setError("We couldn’t reach the server. Please try again.");
+      return undefined;
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function advance() {
     if (busy) return;
+    if (step === "identify") {
+      const name = draft.name.trim();
+      if (!name) return setError("Enter the name you’d like us to use.");
+      if (!draft.relationship)
+        return setError("Choose how you know Megha or Kishan.");
+      const result = { ...draft, name };
+      setDraft(result);
+      void identify(result).then((outcome) => {
+        if (!outcome) return;
+        // An unlocked celebration is earlier in the weekend than the wedding,
+        // so it becomes the first question rather than the last.
+        go(outcome.unlocked ? outcome.unlocked.id : invite.events[0].id);
+      });
+      return;
+    }
     if (event && !draft.answers[event.id])
       return setError("Choose an answer to continue.");
     if (step === "name") {
@@ -429,6 +516,35 @@ export default function RsvpWizard({
                   </>
                 )}
                 {hints[step] && <p>{hints[step]}</p>}
+                {step === "identify" && (
+                  <>
+                    <label>
+                      Full name
+                      <input
+                        autoComplete="name"
+                        maxLength={120}
+                        value={draft.name}
+                        onChange={(e) => update({ name: e.target.value })}
+                      />
+                    </label>
+                    <label>
+                      How you know us
+                      <select
+                        value={draft.relationship}
+                        onChange={(e) =>
+                          update({ relationship: e.target.value })
+                        }
+                      >
+                        <option value="">Please choose</option>
+                        {relationships.map((r) => (
+                          <option key={r} value={r}>
+                            {r}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </>
+                )}
                 {step === "name" && (
                   <label>
                     Full name

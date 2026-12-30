@@ -100,6 +100,34 @@ export type AdminAuditRecord = {
   created_at: string;
 };
 
+export type HaldiGuestRecord = {
+  id: number;
+  display_name: string;
+  name_key: string;
+  relationship: string;
+  note: string | null;
+  created_at: string;
+};
+
+export type PublicRsvpRecord = {
+  id: number;
+  name: string;
+  name_key: string;
+  relationship: string;
+  whatsapp_e164: string | null;
+  attending: boolean;
+  wedding_count: number;
+  haldi_invited: boolean;
+  haldi_attending: boolean | null;
+  haldi_count: number;
+  calendar_email: string | null;
+  calendar_opt_in: boolean;
+  arrival_date: string | null;
+  departure_date: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
 type Table<Row, Insert = Partial<Row>, Rel extends Relationship[] = []> = {
   Row: Row;
   Insert: Insert;
@@ -171,6 +199,14 @@ export type Database = {
         version: number;
         created_at: string;
       }>;
+      haldi_guests: Table<
+        HaldiGuestRecord,
+        Omit<HaldiGuestRecord, "id" | "created_at">
+      >;
+      public_rsvps: Table<
+        PublicRsvpRecord,
+        Omit<PublicRsvpRecord, "id" | "created_at">
+      >;
       admin_users: Table<AdminUserRecord, AdminUserRecord>;
       admin_audit: Table<
         AdminAuditRecord,
