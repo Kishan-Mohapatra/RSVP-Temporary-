@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/archivo/index.css";
+import "@fontsource-variable/lora/index.css";
 import "./globals.css";
 
 export const metadata: Metadata = {

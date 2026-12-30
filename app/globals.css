@@ -17,8 +17,8 @@
      against the near-black it carries. */
   --signal: #ff5b24;
   --hand: "Archivo Variable", Helvetica, Arial, sans-serif;
-  --script: "Archivo Variable", Helvetica, Arial, sans-serif;
-  --serif: "Archivo Variable", Helvetica, Arial, sans-serif;
+  --script: "Lora Variable", Georgia, "Times New Roman", serif;
+  --serif: "Lora Variable", Georgia, "Times New Roman", serif;
   font-family: "Archivo Variable", Helvetica, Arial, sans-serif;
   color: var(--ink);
   background: #0b0b0b;
@@ -1110,7 +1110,7 @@ body {
   font-weight: 500;
   line-height: 0.92;
   letter-spacing: -0.035em;
-  text-transform: lowercase;
+  text-transform: none;
   color: #fff;
   margin: 0;
 }
@@ -1120,7 +1120,7 @@ body {
   color: inherit;
 }
 .names::after {
-  content: ".";
+  content: "";
 }
 .hero h2 {
   margin-top: 14px;
@@ -1200,7 +1200,7 @@ body {
   color: #fff;
 }
 
-/* Section headings: lowercase, tight, closed with a stop. No label above. */
+/* Section headings: sentence case, tight. No label above. */
 .section-heading {
   display: grid;
   gap: 14px;
@@ -1218,13 +1218,13 @@ body {
   font-weight: 500;
   line-height: 0.98;
   letter-spacing: -0.035em;
-  text-transform: lowercase;
+  text-transform: none;
   color: var(--ink);
   max-width: 14ch;
 }
 .section-heading h2::after,
 .closing h2::after {
-  content: ".";
+  content: "";
 }
 .section-heading p {
   max-width: 42ch;
@@ -1271,7 +1271,7 @@ body {
   font-weight: 500;
   line-height: 1;
   letter-spacing: -0.03em;
-  text-transform: lowercase;
+  text-transform: none;
 }
 .event-title b {
   font-size: 11px;
@@ -1344,7 +1344,7 @@ body {
   font-weight: 600;
   letter-spacing: 0.01em;
   color: var(--ink);
-  text-transform: lowercase;
+  text-transform: none;
 }
 .tile-label small {
   font-size: 10px;
@@ -1381,7 +1381,7 @@ body {
   font-size: 19px;
   font-weight: 500;
   letter-spacing: -0.02em;
-  text-transform: lowercase;
+  text-transform: none;
   color: var(--ink);
 }
 .note h3::before {
@@ -1566,7 +1566,7 @@ body {
   font-weight: 500;
   line-height: 1;
   letter-spacing: -0.035em;
-  text-transform: lowercase;
+  text-transform: none;
 }
 /* The event question keeps the photograph, but ranges left like the rest
    of this world rather than centring as the old one did. */
@@ -1852,4 +1852,34 @@ body {
 .plan a,
 .explore-foot a {
   margin-inline: auto;
+}
+
+/* Lora carries the titles and the running copy; Archivo keeps the tracked
+   caps and the controls, so each face does one job. */
+.invitation h1,
+.invitation h2,
+.invitation h3,
+.invitation p,
+.wizard h2,
+.wizard p,
+.explore h1,
+.explore h2,
+.explore h3,
+.explore p,
+.names,
+.event-title,
+.closing h2 {
+  font-family: "Lora Variable", Georgia, "Times New Roman", serif;
+}
+
+/* The tight tracking was cut for a grotesque; a serif needs its own air. */
+.names,
+.section-heading h2,
+.closing h2,
+.invitation > .closing h2,
+.event-title,
+.question h2,
+.explore h1,
+.explore h2 {
+  letter-spacing: -0.005em;
 }
