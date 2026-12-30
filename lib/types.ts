@@ -22,6 +22,7 @@ export type ResponseDraft = {
   answers: Record<string, "yes" | "no">;
   counts: Record<string, number>;
   name: string;
+  surname: string;
   relationship: string;
   phone: string;
   country: string;
@@ -35,6 +36,7 @@ export function blankResponse(invite: Invitation): ResponseDraft {
     answers: {},
     counts: Object.fromEntries(invite.events.map((e) => [e.id, 1])),
     name: invite.name,
+    surname: "",
     relationship: "",
     phone: "",
     country: "IN",

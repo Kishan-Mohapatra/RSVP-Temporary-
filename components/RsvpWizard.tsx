@@ -53,7 +53,7 @@ const titles: Record<string, string> = {
 };
 const hints: Record<string, string> = {
   identify:
-    "Your name tells us which celebrations you’re invited to.",
+    "Your first name tells us which celebrations you’re invited to. Your surname keeps you apart from anyone sharing it.",
   name: "Confirm the name we should use for your invitation.",
   phone: "We’ll use this for wedding-related updates only.",
   email: "Use the email connected to your calendar, or skip this step.",
@@ -227,6 +227,7 @@ export default function RsvpWizard({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             name: result.name,
+            surname: result.surname,
             relationship: result.relationship,
             whatsapp: result.phone || null,
             calendarEmail: result.email || null,
@@ -322,10 +323,12 @@ export default function RsvpWizard({
     if (busy) return;
     if (step === "identify") {
       const name = draft.name.trim();
-      if (!name) return setError("Enter the name you’d like us to use.");
+      const surname = draft.surname.trim();
+      if (!name) return setError("Enter your first name.");
+      if (!surname) return setError("Enter your surname.");
       if (!draft.relationship)
         return setError("Choose how you know Megha or Kishan.");
-      const result = { ...draft, name };
+      const result = { ...draft, name, surname };
       setDraft(result);
       void identify(result).then((outcome) => {
         if (!outcome) return;
@@ -534,12 +537,21 @@ export default function RsvpWizard({
                 {step === "identify" && (
                   <>
                     <label>
-                      Full name
+                      First name
                       <input
-                        autoComplete="name"
-                        maxLength={120}
+                        autoComplete="given-name"
+                        maxLength={60}
                         value={draft.name}
                         onChange={(e) => update({ name: e.target.value })}
+                      />
+                    </label>
+                    <label>
+                      Surname
+                      <input
+                        autoComplete="family-name"
+                        maxLength={60}
+                        value={draft.surname}
+                        onChange={(e) => update({ surname: e.target.value })}
                       />
                     </label>
                     <label>
@@ -689,9 +701,25 @@ export default function RsvpWizard({
                   <>
                     <p>
                       {accepted.length
-                        ? "Your preview response is complete."
+                        ? live
+                          ? "Your response is saved."
+                          : "Your preview response is complete."
                         : "We’ll miss celebrating with you."}
                     </p>
+                    {live && publicRsvp && accepted.length > 0 && (
+                      <aside className="ack">
+                        <h3>If your plans change</h3>
+                        <p>
+                          There is no login here. Open this page again and
+                          answer with the same first name, surname and WhatsApp
+                          number, and your new answer replaces this one.
+                        </p>
+                        <p>
+                          Answer from a different number and we will read it as
+                          a different person, so please use the same one.
+                        </p>
+                      </aside>
+                    )}
                     {accepted.map((e) => (
                       <article className="receipt" key={e.id}>
                         <h3>{e.title}</h3>
@@ -755,11 +783,13 @@ export default function RsvpWizard({
             </>
           ) : done ? (
             <>
-              <small>
-                {live
-                  ? "Saved. Reopen your invitation link any time to change it."
-                  : "This response stays in this tab until refresh. Nothing was sent."}
-              </small>
+              {(!live || !publicRsvp) && (
+                <small>
+                  {live
+                    ? "Saved. Reopen your invitation link any time to change it."
+                    : "This response stays in this tab until refresh. Nothing was sent."}
+                </small>
+              )}
               <button type="button" className="primary" onClick={onClose}>
                 Back to invitation
               </button>

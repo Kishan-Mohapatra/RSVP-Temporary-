@@ -596,6 +596,28 @@ progress::-moz-progress-bar {
 .question-event .choice {
   justify-content: center;
 }
+/* There is no login, so the one thing a guest must be told on the way out is
+   how to come back and change their answer. */
+.ack {
+  margin-top: 4px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--wine);
+  border-radius: 4px;
+  background: var(--slot);
+  display: grid;
+  gap: 10px;
+  text-align: left;
+}
+.ack h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--wine);
+}
+.ack p {
+  font-size: 14px;
+  line-height: 1.55;
+}
 /* Carries the question to a screen reader now that the heading names the
    celebration instead. */
 .visually-hidden {

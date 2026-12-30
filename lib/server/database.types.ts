@@ -112,6 +112,7 @@ export type HaldiGuestRecord = {
 export type PublicRsvpRecord = {
   id: number;
   name: string;
+  surname: string;
   name_key: string;
   relationship: string;
   whatsapp_e164: string | null;

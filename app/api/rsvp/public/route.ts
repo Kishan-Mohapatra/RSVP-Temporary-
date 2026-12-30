@@ -27,7 +27,8 @@ const answer = z
 
 const payload = z
   .object({
-    name: z.string().trim().min(1).max(120),
+    name: z.string().trim().min(1).max(60),
+    surname: z.string().trim().min(1).max(60),
     relationship: z.string().trim().min(1).max(60),
     whatsapp: z.string().trim().max(32).nullable(),
     calendarEmail: z.string().trim().max(254).nullable(),
@@ -110,7 +111,8 @@ export async function POST(request: Request) {
 
   const row = {
     name: data.name,
-    name_key: nameKey(data.name),
+    surname: data.surname,
+    name_key: nameKey(data.name + " " + data.surname),
     relationship: data.relationship,
     whatsapp_e164: phone,
     attending,
@@ -126,12 +128,14 @@ export async function POST(request: Request) {
     updated_at: new Date().toISOString(),
   };
 
-  // A number identifies the guest, so answering again corrects the earlier
-  // answer. A decline carries no number and is simply recorded.
+  // A number and a name together identify the guest, so answering again
+  // corrects that person's earlier answer. Two people may share one number:
+  // each keeps an entry, and the number groups them as a household. A decline
+  // carries no number and is simply recorded.
   const { error } = phone
     ? await db()
         .from("public_rsvps")
-        .upsert(row, { onConflict: "whatsapp_e164" })
+        .upsert(row, { onConflict: "whatsapp_e164,name_key" })
     : await db().from("public_rsvps").insert(row);
 
   if (error) return fail(500, "save_failed", "We couldn’t save that.");

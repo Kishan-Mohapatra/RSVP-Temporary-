@@ -1,4 +1,5 @@
 import { db } from "../../../../lib/server/supabase";
+import type { PublicRsvpRecord } from "../../../../lib/server/database.types";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,20 @@ export default async function Responses() {
       .from("event_responses")
       .select("invitation_id, status, attendee_count, events!inner(title)"),
   ]);
+
+  // The public link is answered by number, and one number may carry more
+  // than one person, so entries are grouped under it rather than merged.
+  const { data: publicRows } = await db()
+    .from("public_rsvps")
+    .select("*")
+    .order("whatsapp_e164", { ascending: true })
+    .order("updated_at", { ascending: false });
+  const households = new Map<string, PublicRsvpRecord[]>();
+  for (const row of publicRows ?? [])
+    households.set(row.whatsapp_e164 ?? "", [
+      ...(households.get(row.whatsapp_e164 ?? "") ?? []),
+      row,
+    ]);
 
   const byInvitation = new Map<string, string[]>();
   for (const row of answers ?? []) {
@@ -33,6 +48,58 @@ export default async function Responses() {
         <a href="/api/admin/export">Download CSV</a> — private data, keep it off
         shared drives.
       </p>
+      <h2>Public RSVPs</h2>
+      <p>
+        Grouped by WhatsApp number. Someone answering again with the same name
+        and number replaces their own entry; a second name on the same number
+        is a second person in the same household.
+      </p>
+      {households.size === 0 ? (
+        <p className="note">Nobody has answered through the public link yet.</p>
+      ) : (
+        [...households.entries()].map(([phone, people]) => (
+          <table key={phone || "no-number"}>
+            <caption>
+              {phone || "No number — declines"}
+              {people.length > 1 ? " · " + people.length + " people" : ""}
+            </caption>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>How we know them</th>
+                <th>Wedding</th>
+                <th>Haldi</th>
+                <th>Arrival</th>
+                <th>Departure</th>
+                <th>Updated</th>
+              </tr>
+            </thead>
+            <tbody>
+              {people.map((row) => (
+                <tr key={row.id} className={row.is_test ? "muted" : ""}>
+                  <td>
+                    {row.name} {row.surname}
+                    {row.is_test ? " (test)" : ""}
+                  </td>
+                  <td>{row.relationship}</td>
+                  <td>{row.wedding_count > 0 ? row.wedding_count : "no"}</td>
+                  <td>
+                    {!row.haldi_invited
+                      ? "—"
+                      : row.haldi_attending
+                        ? row.haldi_count
+                        : "no"}
+                  </td>
+                  <td>{row.arrival_date ?? "—"}</td>
+                  <td>{row.departure_date ?? "—"}</td>
+                  <td>{new Date(row.updated_at).toLocaleString("en-GB")}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ))
+      )}
+      <h2>Invitation links</h2>
       <table>
         <thead>
           <tr>
