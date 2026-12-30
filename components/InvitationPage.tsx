@@ -5,6 +5,9 @@ import type { Celebration, Invitation, ResponseDraft } from "../lib/types";
 import EventActions from "./EventActions";
 import RsvpWizard from "./RsvpWizard";
 
+// Photographs come from Wikimedia Commons and are credited below the section.
+// A map is only offered where a guest would actually travel to a place; the
+// food card points at a dish, not a destination.
 const destinations = [
   {
     title: "Bhubaneswar",
@@ -12,6 +15,10 @@ const destinations = [
     intro: "Temples, caves and local food.",
     detail:
       "Pick a temple visit or a cave walk, then stop for lunch in the city. Check opening hours before setting out.",
+    photo: "/explore/bhubaneswar.jpg",
+    alt: "The Lingaraja temple in Bhubaneswar",
+    place: "Lingaraj Temple, Bhubaneswar",
+    at: "20.2383,85.8338",
   },
   {
     title: "Puri & Konark",
@@ -19,6 +26,10 @@ const destinations = [
     intro: "Coastline and architecture, time permitting.",
     detail:
       "Plan around one main stop, Puri’s coast or the Sun Temple at Konark. Check travel times with your driver before adding the other.",
+    photo: "/explore/konark.jpg",
+    alt: "The main structure of the Sun Temple at Konark",
+    place: "Konark Sun Temple",
+    at: "19.8876,86.0945",
   },
   {
     title: "Taste of Odisha",
@@ -26,6 +37,10 @@ const destinations = [
     intro: "Dahibara Aloodum, Chhena Poda and more.",
     detail:
       "Try Dahibara Aloodum for a savoury stop or Chhena Poda for something sweet. Ask your host where to try Dalma or Pakhala nearby.",
+    photo: "/explore/food.jpg",
+    alt: "A slice of chhena poda, a baked Odia cheese dessert",
+    place: "",
+    at: "",
   },
 ];
 function Heading({
@@ -162,9 +177,14 @@ export default function InvitationPage({
         </Heading>
         {destinations.map((d, index) => (
           <article className="destination" key={d.title}>
-            <div
+            <img
               className={"destination-slot tone-" + index}
-              aria-hidden="true"
+              src={d.photo}
+              width={1200}
+              height={800}
+              loading="lazy"
+              decoding="async"
+              alt={d.alt}
             />
             <p className="eyebrow">{d.type}</p>
             <h3>{d.title}</h3>
@@ -173,12 +193,68 @@ export default function InvitationPage({
               <summary aria-label={"Explore " + d.title}>Explore</summary>
               <p>{d.detail}</p>
               <p>{invite.outingTip}</p>
+              {d.at && (
+                <>
+                  <iframe
+                    className="destination-map"
+                    title={"Map of " + d.place}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    src={
+                      "https://maps.google.com/maps?q=" +
+                      encodeURIComponent(d.at) +
+                      "&z=12&output=embed"
+                    }
+                  />
+                  <a
+                    href={
+                      "https://www.google.com/maps/search/?api=1&query=" +
+                      encodeURIComponent(d.place)
+                    }
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Open {d.place} in Google Maps ↗
+                  </a>
+                </>
+              )}
             </details>
           </article>
         ))}
         <small>
           Choose outings once travel timings and opening hours are confirmed.
         </small>
+        <details className="credits">
+          <summary>Photo credits</summary>
+          <p>
+            Lingaraja temple by Ms Sarah Welch,{" "}
+            <a
+              href="https://creativecommons.org/publicdomain/zero/1.0/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              CC0
+            </a>
+            . Konark Sun Temple by Subhrajyoti07 and chhena poda by
+            Subhransuphotography, both{" "}
+            <a
+              href="https://creativecommons.org/licenses/by-sa/4.0/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              CC BY-SA 4.0
+            </a>
+            , via{" "}
+            <a
+              href="https://commons.wikimedia.org/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Wikimedia Commons
+            </a>
+            .
+          </p>
+        </details>
       </section>
       <section className="section">
         <Heading label="A quick local guide" title="Know before you arrive">

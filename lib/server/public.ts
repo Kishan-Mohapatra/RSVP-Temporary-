@@ -66,3 +66,16 @@ export async function haldiFor(
     .maybeSingle();
   return event ? toCelebration(event as EventRow, PUBLIC_CAPACITY) : null;
 }
+
+// The organisers answer their own invitation while checking it. Those rows are
+// marked rather than refused, so the real counts stay clean and the test
+// answers are still there to look at.
+export async function isTestNumber(phone: string | null) {
+  if (!phone) return false;
+  const { data } = await db()
+    .from("test_numbers")
+    .select("phone_e164")
+    .eq("phone_e164", phone)
+    .maybeSingle();
+  return Boolean(data);
+}

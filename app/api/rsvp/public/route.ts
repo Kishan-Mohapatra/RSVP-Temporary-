@@ -4,6 +4,7 @@ import { db } from "../../../../lib/server/supabase";
 import {
   PUBLIC_CAPACITY,
   haldiFor,
+  isTestNumber,
   nameKey,
 } from "../../../../lib/server/public";
 import {
@@ -121,6 +122,7 @@ export async function POST(request: Request) {
     calendar_opt_in: Boolean(data.calendarEmail && data.calendarOptIn),
     arrival_date: data.wedding.attending ? data.arrivalDate : null,
     departure_date: data.wedding.attending ? data.departureDate : null,
+    is_test: await isTestNumber(phone),
     updated_at: new Date().toISOString(),
   };
 

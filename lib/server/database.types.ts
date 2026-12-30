@@ -124,8 +124,15 @@ export type PublicRsvpRecord = {
   calendar_opt_in: boolean;
   arrival_date: string | null;
   departure_date: string | null;
+  is_test: boolean;
   created_at: string;
   updated_at: string;
+};
+
+export type TestNumberRecord = {
+  phone_e164: string;
+  note: string | null;
+  created_at: string;
 };
 
 type Table<Row, Insert = Partial<Row>, Rel extends Relationship[] = []> = {
@@ -202,6 +209,10 @@ export type Database = {
       haldi_guests: Table<
         HaldiGuestRecord,
         Omit<HaldiGuestRecord, "id" | "created_at">
+      >;
+      test_numbers: Table<
+        TestNumberRecord,
+        Omit<TestNumberRecord, "created_at">
       >;
       public_rsvps: Table<
         PublicRsvpRecord,
