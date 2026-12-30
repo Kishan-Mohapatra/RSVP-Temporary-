@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import type { Celebration, Invitation, ResponseDraft } from "../lib/types";
 import EventActions from "./EventActions";
@@ -9,36 +10,52 @@ import RsvpWizard from "./RsvpWizard";
 // A place links out to the Google Maps app rather than embedding a map, so the
 // guest gets directions in the tool they already use. The food card names no
 // place, because a dish is not somewhere to travel to.
-const destinations = [
+// The six tiles on the landing page. The full set, with distances and day
+// plans, lives on /explore; this is only the hook.
+const tiles = [
   {
-    title: "Bhubaneswar",
-    type: "A heritage half-day",
-    intro: "Temples, caves and local food.",
-    detail:
-      "Pick a temple visit or a cave walk, then stop for lunch in the city. Check opening hours before setting out.",
-    photo: "/explore/bhubaneswar.jpg",
-    alt: "The Lingaraja temple in Bhubaneswar",
-    place: "Lingaraj Temple, Bhubaneswar",
-  },
-  {
-    title: "Puri & Konark",
-    type: "A full-day escape",
-    intro: "Coastline and architecture, time permitting.",
-    detail:
-      "Plan around one main stop, Puri’s coast or the Sun Temple at Konark. Check travel times with your driver before adding the other.",
+    id: "konark",
+    name: "Konark",
+    sub: "The Sun Temple",
     photo: "/explore/konark.jpg",
     alt: "The main structure of the Sun Temple at Konark",
-    place: "Konark Sun Temple",
+    wide: true,
   },
   {
-    title: "Taste of Odisha",
-    type: "A short local outing",
-    intro: "Dahibara Aloodum, Chhena Poda and more.",
-    detail:
-      "Try Dahibara Aloodum for a savoury stop or Chhena Poda for something sweet. Ask your host where to try Dalma or Pakhala nearby.",
-    photo: "/explore/food.jpg",
-    alt: "A slice of chhena poda, a baked Odia cheese dessert",
-    place: "",
+    id: "puri",
+    name: "Puri",
+    sub: "Temple and coast",
+    photo: "/explore/puri.jpg",
+    alt: "The beach at Puri with fishing boats drawn up on the sand",
+  },
+  {
+    id: "lingaraj",
+    name: "Bhubaneswar",
+    sub: "The old temples",
+    photo: "/explore/lingaraj.jpg",
+    alt: "The spire of the Lingaraj temple in Bhubaneswar",
+  },
+  {
+    id: "barkul",
+    name: "Chilika",
+    sub: "The lagoon",
+    photo: "/explore/barkul.jpg",
+    alt: "Flamingos taking off over the shallows of Chilika lake",
+    wide: true,
+  },
+  {
+    id: "nandankanan",
+    name: "Nandankanan",
+    sub: "Forest zoo",
+    photo: "/explore/nandankanan.jpg",
+    alt: "A white tiger at Nandankanan Zoological Park",
+  },
+  {
+    id: "raghurajpur",
+    name: "Raghurajpur",
+    sub: "Painters' village",
+    photo: "/explore/raghurajpur.jpg",
+    alt: "A painted pattachitra scroll from Raghurajpur",
   },
 ];
 // A hand-drawn ring around a phrase, as if someone circled it in red pen on a
@@ -120,7 +137,7 @@ export default function InvitationPage({
         <nav aria-label="Invitation">
           <a href="#home">Home</a>
           <a href="#events">Events</a>
-          <a href="#explore">Explore</a>
+          <Link href="/explore">Explore</Link>
           <button onClick={launch}>RSVP</button>
         </nav>
       </header>
@@ -190,77 +207,42 @@ export default function InvitationPage({
         <small>All times are in India Standard Time.</small>
       </section>
       <section id="explore" className="section">
-        <Heading label="Beyond the wedding" title="A little more of Odisha">
-          If you have some time between celebrations, there’s a whole place to
-          discover.
+        <Heading label="Staying on afterwards" title="A little more of Odisha">
+          If you are staying a day or two after the wedding, there is a whole
+          state within reach of the venue.
         </Heading>
-        {destinations.map((d, index) => (
-          <article className="destination" key={d.title}>
-            <img
-              className={"destination-slot tone-" + index}
-              src={d.photo}
-              width={1200}
-              height={800}
-              loading="lazy"
-              decoding="async"
-              alt={d.alt}
-            />
-            <p className="eyebrow">{d.type}</p>
-            <h3>{d.title}</h3>
-            <p>{d.intro}</p>
-            <details>
-              <summary aria-label={"Explore " + d.title}>Explore</summary>
-              <p>{d.detail}</p>
-              <p>{invite.outingTip}</p>
-              {d.place && (
-                <a
-                  href={
-                    "https://www.google.com/maps/search/?api=1&query=" +
-                    encodeURIComponent(d.place)
-                  }
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Open {d.place} in Google Maps ↗
-                </a>
-              )}
-            </details>
-          </article>
-        ))}
+        <p className="aside-note">
+          None of this is part of the wedding. It is just what is worth seeing
+          if you have the time.
+        </p>
+        <div className="bento">
+          {tiles.map((t) => (
+            <Link
+              href="/explore"
+              className={"tile" + (t.wide ? " tile-wide" : "")}
+              key={t.id}
+            >
+              <img
+                src={t.photo}
+                width={1200}
+                height={800}
+                loading="lazy"
+                decoding="async"
+                alt={t.alt}
+              />
+              <span className="tile-label">
+                <b>{t.name}</b>
+                <small>{t.sub}</small>
+              </span>
+            </Link>
+          ))}
+        </div>
+        <Link className="primary see-more" href="/explore">
+          See more of Odisha
+        </Link>
         <small>
-          Choose outings once travel timings and opening hours are confirmed.
+          Distances, driving times and day plans are on that page.
         </small>
-        <details className="credits">
-          <summary>Photo credits</summary>
-          <p>
-            Lingaraj temple spires by Andrew Moore,{" "}
-            <a
-              href="https://creativecommons.org/licenses/by-sa/2.0/"
-              target="_blank"
-              rel="noreferrer"
-            >
-              CC BY-SA 2.0
-            </a>
-            . Konark Sun Temple by Subhrajyoti07 and chhena poda by
-            Subhransuphotography, both{" "}
-            <a
-              href="https://creativecommons.org/licenses/by-sa/4.0/"
-              target="_blank"
-              rel="noreferrer"
-            >
-              CC BY-SA 4.0
-            </a>
-            , via{" "}
-            <a
-              href="https://commons.wikimedia.org/"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Wikimedia Commons
-            </a>
-            .
-          </p>
-        </details>
       </section>
       <section className="section">
         <Heading label="A quick local guide" title="Know before you arrive">

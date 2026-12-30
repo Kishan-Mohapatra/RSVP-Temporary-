@@ -111,7 +111,6 @@ export async function loadInvitation(
   const invite: Invitation = {
     name: invitation.display_name as string,
     events,
-    outingTip: outingTip(events.length > 1),
   };
 
   let saved: ResponseDraft | null = null;
@@ -147,10 +146,4 @@ export async function loadInvitation(
       new Date(invitation.deadline_at as string).getTime() < Date.now(),
     ),
   };
-}
-
-function outingTip(bothEvents: boolean) {
-  return bothEvents
-    ? "For a longer outing, consider 29 January or 1 February. On 30 January, leave time to return before the afternoon celebration."
-    : "Consider 29 or 30 January, or 1 February if you’re staying after the wedding.";
 }

@@ -39,8 +39,6 @@ export default async function Home() {
       invite={{
         name: "",
         events,
-        outingTip:
-          "Consider 29 or 30 January, or 1 February if you’re staying after the wedding.",
       }}
       live
       publicRsvp

@@ -39,14 +39,10 @@ export function sampleInvitation(variant: string): Invitation | undefined {
     return {
       name: "Asha Rao",
       events: [{ ...wedding, capacity: 4 }, haldi],
-      outingTip:
-        "For a longer outing, consider 29 January or 1 February. On 30 January, leave time to return before the afternoon celebration.",
     };
   if (variant === "wedding" || variant === "individual")
     return {
       name: "Asha Rao",
       events: [{ ...wedding, capacity: variant === "individual" ? 1 : 2 }],
-      outingTip:
-        "Consider 29 or 30 January, or 1 February if you’re staying after the wedding.",
     };
 }

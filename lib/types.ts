@@ -16,7 +16,6 @@ export type Celebration = {
 export type Invitation = {
   name: string;
   events: Celebration[];
-  outingTip: string;
 };
 export type ResponseDraft = {
   answers: Record<string, "yes" | "no">;
