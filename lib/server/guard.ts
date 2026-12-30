@@ -25,9 +25,18 @@ export function clientKey(request: Request) {
   return forwarded.split(",")[0]?.trim() || "unknown";
 }
 
+/**
+ * A browser always sends Origin on a write, so on those a missing header means
+ * the caller is not a browser and the request is refused. Treating "no Origin"
+ * as same-origin let any script past the check entirely.
+ *
+ * Reads keep the lenient rule: browsers do omit Origin on a plain navigation.
+ */
 export function sameOrigin(request: Request) {
   const origin = request.headers.get("origin");
   const expected = process.env.APP_ORIGIN || new URL(request.url).origin;
+  const reading = request.method === "GET" || request.method === "HEAD";
+  if (!reading) return origin === expected;
   return !origin || origin === expected;
 }
 

@@ -180,3 +180,22 @@ for (const width of [320, 360, 390, 430, 1280])
         .evaluate((e) => e.scrollWidth <= e.clientWidth),
     ).toBe(true);
   });
+
+// A browser always sends Origin on a write. These two routes used to treat a
+// missing header as same-origin, which let any script straight through.
+for (const path of ["/api/rsvp/public", "/api/rsvp"])
+  test("a write to " + path + " with no Origin is refused", async ({
+    request,
+  }) => {
+    const response = await request.post(path, { data: {} });
+    expect(response.status()).toBe(403);
+    expect((await response.json()).code).toBe("bad_origin");
+  });
+
+test("a write with a foreign Origin is refused", async ({ request }) => {
+  const response = await request.post("/api/rsvp/public", {
+    data: {},
+    headers: { origin: "https://not-the-wedding.example" },
+  });
+  expect(response.status()).toBe(403);
+});

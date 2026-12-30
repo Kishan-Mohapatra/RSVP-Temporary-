@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { currentInvitationId } from "../../../lib/server/guest";
+import { sameOrigin } from "../../../lib/server/guard";
 import { db } from "../../../lib/server/supabase";
 import { fingerprint } from "../../../lib/server/tokens";
 import {
@@ -81,10 +82,7 @@ function fail(status: number, code: string, message: string, fields?: unknown) {
 }
 
 export async function POST(request: Request) {
-  const origin = request.headers.get("origin");
-  const expected = process.env.APP_ORIGIN || new URL(request.url).origin;
-  if (origin && origin !== expected)
-    return fail(403, "bad_origin", "Request blocked.");
+  if (!sameOrigin(request)) return fail(403, "bad_origin", "Request blocked.");
 
   const invitationId = await currentInvitationId();
   if (!invitationId)
