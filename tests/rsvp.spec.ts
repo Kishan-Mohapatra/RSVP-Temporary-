@@ -146,16 +146,14 @@ for (const width of [320, 360, 390, 430, 1280])
     await page.goto("/preview/wedding");
     await page.evaluate(() => document.fonts.ready);
     if (width === 390) {
-      const florals = await page.locator("img.floral").evaluateAll((images) =>
-        images.map((image) => ({
+      const cover = await page
+        .locator("img.cover-photo")
+        .evaluate((image) => ({
           loaded: (image as HTMLImageElement).naturalWidth > 0,
           width: Math.round(image.getBoundingClientRect().width),
-        })),
-      );
-      expect(florals).toHaveLength(3);
-      expect(florals.every((image) => image.loaded && image.width >= 72)).toBe(
-        true,
-      );
+        }));
+      expect(cover.loaded).toBe(true);
+      expect(cover.width).toBe(390);
       await page.screenshot({ path: test.info().outputPath("invitation.png") });
     }
     expect(

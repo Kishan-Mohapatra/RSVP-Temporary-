@@ -1,9 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource/pinyon-script/latin-400.css";
-import "@fontsource-variable/cormorant-garamond/index.css";
-import "@fontsource-variable/manrope/index.css";
-import "@fontsource/kalam/latin-400.css";
-import "@fontsource/kalam/latin-700.css";
+import "@fontsource-variable/archivo/index.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
