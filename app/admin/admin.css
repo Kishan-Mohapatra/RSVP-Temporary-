@@ -4,7 +4,7 @@
   --edge: #d8d4cd;
   --muted: #6b6560;
   font:
-    15px/1.5 "Manrope Variable",
+    15px/1.5 "Archivo Variable",
     Arial,
     sans-serif;
   color: #1d1b19;
@@ -188,4 +188,50 @@
   justify-items: start;
   max-width: 460px;
   padding-top: 15vh;
+}
+
+/* Where the replies stand. Two populations with different denominators, so
+   they are counted side by side but never summed into one figure. */
+.tally {
+  display: grid;
+  gap: 20px 28px;
+  margin: 0 0 28px;
+}
+.tally h3 {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 10px;
+}
+.tally-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 1px;
+  background: var(--edge);
+  border: 1px solid var(--edge);
+}
+.tally-row > div {
+  background: #fff;
+  padding: 14px 16px 16px;
+}
+.tally-row b {
+  display: block;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+.tally-row span {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.tally-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
 }

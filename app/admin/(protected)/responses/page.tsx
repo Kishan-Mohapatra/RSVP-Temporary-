@@ -33,6 +33,20 @@ export default async function Responses() {
       row,
     ]);
 
+  // Active invitations are the only denominator on this page: the public link
+  // has no guest list behind it, so nobody there can be counted as missing.
+  const { count: invited } = await db()
+    .from("invitations")
+    .select("id", { count: "exact", head: true })
+    .eq("active", true);
+
+  const real = (publicRows ?? []).filter((row) => !row.is_test);
+  const coming = real.filter((row) => row.attending);
+  const heads = coming.reduce((n, row) => n + (row.wedding_count ?? 0), 0);
+  const haldiHeads = coming.reduce((n, row) => n + (row.haldi_count ?? 0), 0);
+  const answered = submissions?.length ?? 0;
+  const waiting = Math.max((invited ?? 0) - answered, 0);
+
   const byInvitation = new Map<string, string[]>();
   for (const row of answers ?? []) {
     const event = row.events as unknown as { title: string };
@@ -53,6 +67,55 @@ export default async function Responses() {
         <a href="/api/admin/export">Download CSV</a> — private data, keep it off
         shared drives.
       </p>
+      <section className="tally" aria-labelledby="tally-heading">
+        <h2 id="tally-heading">Where the replies stand</h2>
+        <div>
+          <h3>Public link</h3>
+          <div className="tally-row">
+            <div>
+              <b>{real.length}</b>
+              <span>Replied</span>
+            </div>
+            <div>
+              <b>{coming.length}</b>
+              <span>Coming</span>
+            </div>
+            <div>
+              <b>{real.length - coming.length}</b>
+              <span>Not coming</span>
+            </div>
+            <div>
+              <b>{heads}</b>
+              <span>Guests expected at the wedding</span>
+            </div>
+            <div>
+              <b>{haldiHeads}</b>
+              <span>Guests expected at the Haldi</span>
+            </div>
+          </div>
+          <p className="tally-note">
+            Anyone with the link can answer, so there is no list to be missing
+            from. Test entries are left out of these figures.
+          </p>
+        </div>
+        <div>
+          <h3>Invitation links</h3>
+          <div className="tally-row">
+            <div>
+              <b>{invited ?? 0}</b>
+              <span>Invitations sent</span>
+            </div>
+            <div>
+              <b>{answered}</b>
+              <span>Answered</span>
+            </div>
+            <div>
+              <b>{waiting}</b>
+              <span>Yet to answer</span>
+            </div>
+          </div>
+        </div>
+      </section>
       <h2>Public RSVPs</h2>
       <p>
         Grouped by WhatsApp number. Someone answering again with the same name
