@@ -2,6 +2,7 @@ export type Celebration = {
   id: string;
   title: string;
   day: string;
+  month: string;
   weekday: string;
   dateLabel: string;
   time: string;
