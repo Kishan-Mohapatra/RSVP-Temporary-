@@ -9,6 +9,9 @@
   --title: #352e2a;
   --line: #d6c8b9;
   --slot: #f0e8dd;
+  --pen: #b4332e;
+  --leaf: #fffdf6;
+  --hand: "Kalam", "Segoe Print", cursive;
   --script: "Pinyon Script", cursive;
   --serif: "Cormorant Garamond Variable", Georgia, serif;
   font-family: "Manrope Variable", Arial, sans-serif;
@@ -241,38 +244,149 @@ nav a {
   justify-items: center;
   gap: 10px;
 }
-.schedule,
-.guide {
+.schedule {
   border-top: 1px solid var(--line);
-}
-.event,
-.guide article {
-  padding: 20px 0;
-  border-bottom: 1px solid var(--line);
 }
 .event {
   display: grid;
-  grid-template-columns: 68px minmax(0, 1fr);
-  align-items: center;
-  gap: 14px;
+  grid-template-columns: 62px minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+  padding: 26px 0;
+  border-bottom: 1px solid var(--line);
 }
+/* The stamp reads as a margin note against the title, so it sits on the
+   title's own line rather than in the middle of the card. */
 .date-stamp {
   display: grid;
+  justify-items: center;
   text-align: center;
   color: var(--wine);
-  gap: 4px;
+  gap: 2px;
+  padding-top: 2px;
 }
 .date-stamp strong {
-  font-size: 42px;
+  font-size: 38px;
+}
+.date-stamp .eyebrow {
+  font-size: 10px;
+}
+/* Title and time are one fact; place, note and action each earn their own
+   interval, so the block has a cadence instead of six equal gaps. */
+.event-detail {
+  gap: 0;
+}
+.event-title {
+  display: grid;
+  gap: 1px;
+}
+.event-title h3 {
+  line-height: 1.12;
+}
+.event-place {
+  margin-top: 14px;
+  font-weight: 600;
+  color: var(--title);
+}
+.event-place span {
+  display: block;
+  font-weight: 400;
+  font-size: 13.5px;
+  letter-spacing: 0.01em;
+  color: var(--text);
+}
+.event-note {
+  margin-top: 12px;
+  max-width: 44ch;
+}
+.event-actions {
+  margin-top: 2px;
 }
 .event-detail,
 .destination {
   display: grid;
   gap: 8px;
 }
+.note {
+  position: relative;
+  display: grid;
+  gap: 22px;
+  margin: 6px 2px 0;
+  padding: 34px 24px 30px;
+  background:
+    repeating-linear-gradient(
+      var(--leaf) 0 30px,
+      #e8ded0a0 30px 31px
+    ),
+    var(--leaf);
+  color: #33302b;
+  font-family: var(--hand);
+  rotate: -0.5deg;
+  box-shadow:
+    0 1px 1px #5c4a3514,
+    0 10px 24px -12px #5c4a3559;
+}
+.note::after {
+  /* A deckled lower edge, so the sheet reads as torn rather than cropped. */
+  content: "";
+  position: absolute;
+  inset: auto 0 -7px;
+  height: 8px;
+  background: var(--leaf);
+  clip-path: polygon(
+    0 0, 4% 70%, 9% 20%, 15% 80%, 21% 30%, 27% 75%, 33% 25%, 39% 85%,
+    45% 35%, 51% 70%, 57% 20%, 63% 80%, 69% 30%, 75% 75%, 81% 25%,
+    87% 85%, 93% 40%, 100% 65%, 100% 0
+  );
+}
+.note-tape {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 92px;
+  height: 24px;
+  translate: -50% 0;
+  rotate: -1.6deg;
+  background: #e9dcc466;
+  box-shadow: inset 0 0 0 1px #d8c7ab4d;
+}
+.note article {
+  display: grid;
+  gap: 2px;
+}
+.note h3 {
+  font-family: var(--hand);
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--wine);
+}
+.note p {
+  font-size: 16px;
+  line-height: 1.75;
+  color: #33302b;
+  max-width: 40ch;
+}
+/* A phrase someone circled before handing the note over. */
+.ring {
+  position: relative;
+  white-space: nowrap;
+}
+.ring-mark {
+  position: absolute;
+  inset: -22% -9% -24%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--pen);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  opacity: 0.78;
+  pointer-events: none;
+}
 .event-detail b {
   font-weight: 600;
   font-size: 14px;
+  letter-spacing: 0.015em;
+  color: var(--text);
 }
 .event-actions a,
 .event-actions summary,
@@ -334,9 +448,6 @@ details > p {
 }
 .tone-2 {
   background: #ebe2d5;
-}
-.guide h3 {
-  margin-bottom: 7px;
 }
 .closing {
   padding: 38px 20px;

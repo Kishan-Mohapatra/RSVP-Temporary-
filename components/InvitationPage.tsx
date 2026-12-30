@@ -41,6 +41,23 @@ const destinations = [
     place: "",
   },
 ];
+// A hand-drawn ring around a phrase, as if someone circled it in red pen on a
+// note. The path is deliberately uneven so it does not read as a vector oval.
+function Ring({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="ring">
+      {children}
+      <svg
+        className="ring-mark"
+        viewBox="0 0 220 56"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path d="M150 7C110 1 55 2 26 12 4 20 1 36 14 44c17 11 78 12 124 6 34-4 70-13 75-25 3-8-9-14-29-17" />
+      </svg>
+    </span>
+  );
+}
 function Heading({
   label,
   title,
@@ -156,11 +173,15 @@ export default function InvitationPage({
                   <span className="eyebrow">{e.weekday} · Jan</span>
                 </div>
                 <div className="event-detail">
-                  <h3>{e.title}</h3>
-                  <b>{e.time}</b>
-                  <p>{e.venue}</p>
-                  {e.location && <p>{e.location}</p>}
-                  <p>{e.description}</p>
+                  <div className="event-title">
+                    <h3>{e.title}</h3>
+                    <b>{e.time}</b>
+                  </div>
+                  <p className="event-place">
+                    {e.venue}
+                    {e.location && <span>{e.location}</span>}
+                  </p>
+                  <p className="event-note">{e.description}</p>
                   <EventActions event={e} />
                 </div>
               </article>
@@ -212,13 +233,13 @@ export default function InvitationPage({
         <details className="credits">
           <summary>Photo credits</summary>
           <p>
-            Lingaraja temple by Ms Sarah Welch,{" "}
+            Lingaraj temple spires by Andrew Moore,{" "}
             <a
-              href="https://creativecommons.org/publicdomain/zero/1.0/"
+              href="https://creativecommons.org/licenses/by-sa/2.0/"
               target="_blank"
               rel="noreferrer"
             >
-              CC0
+              CC BY-SA 2.0
             </a>
             . Konark Sun Temple by Subhrajyoti07 and chhena poda by
             Subhransuphotography, both{" "}
@@ -245,12 +266,13 @@ export default function InvitationPage({
         <Heading label="A quick local guide" title="Know before you arrive">
           We’ll keep the practical details updated as the wedding gets closer.
         </Heading>
-        <div className="guide">
+        <div className="note">
+          <span className="note-tape" aria-hidden="true" />
           <article>
             <h3>Transport</h3>
             <p>
-              Arrange your return ride before the celebration. Ask the person
-              who invited you about pickup options.
+              Arrange your <Ring>return ride</Ring> before the celebration. Ask
+              the person who invited you about pickup options.
             </p>
           </article>
           <article>
@@ -263,8 +285,8 @@ export default function InvitationPage({
           <article>
             <h3>Emergency &amp; help</h3>
             <p>
-              Reply to your invitation for help from the family. Pharmacy and
-              hospital details are awaiting confirmation.
+              <Ring>Reply to your invitation</Ring> for help from the family.
+              Pharmacy and hospital details are awaiting confirmation.
             </p>
           </article>
         </div>

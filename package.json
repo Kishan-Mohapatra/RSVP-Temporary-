@@ -11,6 +11,7 @@
   "dependencies": {
     "@fontsource-variable/cormorant-garamond": "6.0.1",
     "@fontsource-variable/manrope": "6.0.0",
+    "@fontsource/kalam": "5.2.8",
     "@fontsource/pinyon-script": "6.0.1",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.121.0",
