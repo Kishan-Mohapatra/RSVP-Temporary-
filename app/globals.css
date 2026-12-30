@@ -113,6 +113,7 @@ button {
 }
 .invitation,
 .entry {
+  overflow-x: clip;
   width: min(100%, 560px);
   margin: auto;
   background: var(--paper);
@@ -311,8 +312,8 @@ nav a {
   position: relative;
   display: grid;
   gap: 22px;
-  margin: 6px 2px 0;
-  padding: 34px 24px 30px;
+  margin: 6px -20px 0;
+  padding: 34px 26px 30px;
   background:
     repeating-linear-gradient(
       var(--leaf) 0 30px,
@@ -321,7 +322,7 @@ nav a {
     var(--leaf);
   color: #33302b;
   font-family: var(--hand);
-  rotate: -0.5deg;
+  rotate: -0.35deg;
   box-shadow:
     0 1px 1px #5c4a3514,
     0 10px 24px -12px #5c4a3559;

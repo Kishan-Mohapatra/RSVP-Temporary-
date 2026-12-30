@@ -269,24 +269,27 @@ export default function InvitationPage({
         <div className="note">
           <span className="note-tape" aria-hidden="true" />
           <article>
-            <h3>Transport</h3>
+            <h3>Getting back to the city</h3>
             <p>
-              Arrange your <Ring>return ride</Ring> before the celebration. Ask
-              the person who invited you about pickup options.
+              Uber and Ola stop running from the venue <Ring>after 10 pm</Ring>.
+              The family has private cars, but with this many guests you may
+              wait a while. Sort out your ride before the evening ends.
             </p>
           </article>
           <article>
             <h3>Food &amp; essentials</h3>
             <p>
-              Check delivery coverage at your address before placing an order.
-              Local recommendations will follow.
+              Zomato is not reliable here at odd hours. The local shops are
+              good, but someone has to go in person, and most of them shut by
+              10 pm. This is the countryside.
             </p>
           </article>
           <article>
-            <h3>Emergency &amp; help</h3>
+            <h3>Leaving on 1 February</h3>
             <p>
-              <Ring>Reply to your invitation</Ring> for help from the family.
-              Pharmacy and hospital details are awaiting confirmation.
+              Everyone checks out that morning. Book your cab{" "}
+              <Ring>the night before</Ring>. We are outside Bhubaneswar, so
+              cabs do not simply turn up here.
             </p>
           </article>
         </div>
