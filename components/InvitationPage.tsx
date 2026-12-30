@@ -186,10 +186,9 @@ export default function InvitationPage({
           {events.map((e) => (
               <article key={e.id} className="event">
                 <p className="event-date">
+                  <span>{e.month}</span>
                   <strong>{e.day}</strong>
-                  <span>
-                    {e.month} · {e.weekday}
-                  </span>
+                  <span>{e.weekday}</span>
                 </p>
                 <div className="event-detail">
                   <div className="event-title">
