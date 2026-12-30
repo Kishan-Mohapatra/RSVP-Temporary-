@@ -133,6 +133,7 @@ function Choice({
     </label>
   );
 }
+const PHOTOS = new Set(["wedding", "haldi"]);
 export default function RsvpWizard({
   invite,
   saved,
@@ -401,6 +402,13 @@ export default function RsvpWizard({
     update(step === "email" ? { email: "", consent: false } : { [step]: "" });
     go(steps[index + 1]);
   }
+  const ask = event
+    ? invite.events.length === 1
+      ? "Will you join us?"
+      : event.id === "wedding"
+        ? "Will you join our wedding?"
+        : "Will you join us for " + event.title + "?"
+    : "";
   const title = discard
     ? "Leave without saving?"
     : existing
@@ -410,11 +418,7 @@ export default function RsvpWizard({
           ? "We can’t wait to see you!"
           : "Thank you for letting us know."
         : event
-          ? invite.events.length === 1
-            ? "Will you join us?"
-            : event === invite.events[0]
-              ? "Will you join our wedding?"
-              : "Will you join us for " + event.title + "?"
+          ? event.title
           : review && !accepted.length
             ? "We’ll miss you!"
             : titles[step];
@@ -474,9 +478,18 @@ export default function RsvpWizard({
             </div>
           )}
           <section
-            className="question"
+            className={
+              "question" + (event && !discard ? " question-event" : "")
+            }
             aria-describedby={error ? "validation-error" : undefined}
           >
+            {event && !discard && PHOTOS.has(event.id) && (
+              <img
+                className="event-photo"
+                src={"/rsvp/" + event.id + ".jpg"}
+                alt=""
+              />
+            )}
             <h2 id="question" tabIndex={-1} ref={heading}>
               {title}
             </h2>
@@ -487,7 +500,7 @@ export default function RsvpWizard({
                 {event && (
                   <>
                     <p>
-                      {event.title} · {event.dateLabel}
+                      {event.dateLabel}
                       <br />
                       {event.time} IST
                       {event.location && (
@@ -497,7 +510,9 @@ export default function RsvpWizard({
                         </>
                       )}
                     </p>
-                    <fieldset aria-labelledby="question">
+                    {event.description && <p>{event.description}</p>}
+                    <fieldset>
+                      <legend className="visually-hidden">{ask}</legend>
                       <Choice
                         name="attendance"
                         checked={draft.answers[event.id] === "yes"}

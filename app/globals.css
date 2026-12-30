@@ -581,6 +581,34 @@ progress::-moz-progress-bar {
 .question p {
   line-height: 1.48;
 }
+/* The photo leads, so the celebration is recognised before it is read, and
+   the whole question centres with the rest of the invitation. */
+.question-event {
+  padding-top: 26px;
+  text-align: center;
+}
+.event-photo {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.question-event .choice {
+  justify-content: center;
+}
+/* Carries the question to a screen reader now that the heading names the
+   celebration instead. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
 fieldset {
   border: 0;
   min-width: 0;
