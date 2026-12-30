@@ -13,6 +13,9 @@
   --slot: #f4f4f4;
   --pen: #0b0b0b;
   --leaf: #ffffff;
+  /* The one colour in the world, and it belongs to the action. 6.35:1
+     against the near-black it carries. */
+  --signal: #ff5b24;
   --hand: "Archivo Variable", Helvetica, Arial, sans-serif;
   --script: "Archivo Variable", Helvetica, Arial, sans-serif;
   --serif: "Archivo Variable", Helvetica, Arial, sans-serif;
@@ -1695,4 +1698,158 @@ body {
 }
 .explore-hero {
   background: #0b0b0b;
+}
+
+/* ============================================================
+   Centred setting. The titles were capped at 14ch inside a 335px
+   column, which broke them early and left the right side ragged;
+   they measure by balance now and the page ranges centre.
+   ============================================================ */
+.section-heading h2,
+.closing h2,
+.invitation > .closing h2 {
+  max-width: 20ch;
+  margin-inline: auto;
+  text-wrap: balance;
+}
+.section-heading,
+.section-heading p,
+.hero,
+.occasion,
+.event,
+.note,
+.note article,
+.aside-note,
+.closing,
+.invitation > .closing,
+.landing-footer,
+.question,
+.question-event,
+.explore-hero {
+  text-align: center;
+}
+.section-heading p,
+.hero > p,
+.event-note,
+.note p,
+.aside-note,
+.invitation > .closing p {
+  margin-inline: auto;
+}
+.masthead {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.masthead nav {
+  justify-content: center;
+}
+.hero,
+.hero .primary,
+.section .primary,
+.closing .primary,
+.invitation > .closing .primary {
+  justify-self: center;
+}
+.primary {
+  justify-self: center;
+  margin-inline: auto;
+}
+.occasion {
+  justify-items: center;
+}
+.event-date {
+  justify-content: center;
+}
+.event-title,
+.event-detail {
+  justify-items: center;
+}
+.event-actions a,
+.event-actions summary,
+.question-event .event-actions a,
+.question-event .event-actions summary,
+.question-event .event-actions button {
+  margin-inline: auto;
+  text-align: center;
+}
+.note h3 {
+  text-align: center;
+}
+.tile-label {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  text-align: center;
+}
+.question-event .choice,
+.question .choice,
+.question .check {
+  justify-content: center;
+}
+.question label:not(.choice):not(.check) {
+  text-align: center;
+  justify-items: center;
+}
+.section > details > summary,
+.landing-footer summary {
+  margin-inline: auto;
+  text-align: center;
+}
+
+/* The action carries the only colour on the page. */
+.primary,
+.section .primary,
+.closing .primary,
+.invitation > .closing .primary,
+.wizard-foot .primary,
+.hero .primary {
+  background: var(--signal);
+  color: #0b0b0b;
+}
+.primary:hover {
+  background: #ff6f3f;
+}
+.choice:has(:checked),
+.question .choice:has(:checked) {
+  background: #0b0b0b;
+  border-color: var(--signal);
+  box-shadow: none;
+}
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+::selection {
+  background: var(--signal);
+  color: #0b0b0b;
+}
+
+/* The guide ranges centre with the rest of the page. */
+.place,
+.place h3,
+.place p,
+.place-kicker,
+.place-stats,
+.place-stats div,
+.plan,
+.plan h3,
+.plan p,
+.explore-intro,
+.explore-foot {
+  text-align: center;
+}
+.place-stats {
+  justify-items: center;
+}
+.chip-row,
+.explore-filters {
+  justify-content: center;
+}
+.place a,
+.plan a,
+.explore-foot a {
+  margin-inline: auto;
 }
